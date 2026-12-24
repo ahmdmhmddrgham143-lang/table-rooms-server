@@ -1,0 +1,18 @@
+{
+  "name": "table-rooms-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Relay server for Table Rooms: rooms, text chat and voice frames",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "wrangler": "^4.177.0",
+    "ws": "^8.18.0"
+  }
+}
