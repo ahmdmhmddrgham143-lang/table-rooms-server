@@ -9,9 +9,9 @@
  */
 
 const http = require('http');
-const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
@@ -156,9 +156,38 @@ function cleanName(name) {
 }
 
 const server = http.createServer((req, res) => {
-  if (req.url === '/health') {
+  const url = (req.url || '/').split('?')[0];
+  if (url === '/health') {
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('ok');
+    return;
+  }
+  // The app's update check: the newest version and where to download it.
+  if (url === '/version.json') {
+    try {
+      const body = fs.readFileSync(path.join(__dirname, 'version.json'), 'utf8');
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(body);
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('no version');
+    }
+    return;
+  }
+  // The newest app file itself.
+  if (url === '/app.apk') {
+    try {
+      const stat = fs.statSync(path.join(__dirname, 'app.apk'));
+      res.writeHead(200, {
+        'Content-Type': 'application/vnd.android.package-archive',
+        'Content-Length': stat.size,
+        'Cache-Control': 'no-store',
+      });
+      fs.createReadStream(path.join(__dirname, 'app.apk')).pipe(res);
+    } catch (e) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('no apk');
+    }
     return;
   }
   res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
